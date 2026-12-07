@@ -1,0 +1,53 @@
+import { defineTheme } from '@astryxdesign/core/theme';
+import { neutralTheme } from '@astryxdesign/theme-neutral/built';
+
+// Surface values are derived from the supplied ParakeetAI renderer stylesheet.
+export const parakeetTheme = defineTheme({
+  name: 'parakeet',
+  extends: neutralTheme,
+  typography: {
+    scale: { base: 15, ratio: 1.16 },
+    body: { family: 'Segoe UI', fallbacks: 'system-ui, sans-serif' },
+    heading: { family: 'Segoe UI', fallbacks: 'system-ui, sans-serif' },
+    code: { family: 'Consolas', fallbacks: 'monospace' },
+  },
+  radius: { base: 6, multiplier: 1 },
+  tokens: {
+    '--color-accent': ['#166534', '#a3e635'],
+    '--color-on-accent': ['#ffffff', '#14210a'],
+    '--color-text-accent': ['#166534', '#bef264'],
+    '--color-icon-accent': ['#166534', '#bef264'],
+    '--color-background-body': ['#fafafa', '#09090b'],
+    '--color-background-surface': ['#ffffff', '#18181b'],
+  },
+  localTokens: {
+    '--color-app-ground': ['#fafafa', '#09090b'],
+    '--color-app-surface': ['#ffffff', '#111113'],
+    '--color-app-raised': ['#f4f4f5', '#18181b'],
+    '--color-app-ink': ['#18181b', '#e4e4e7'],
+    '--color-app-muted': ['#66666f', '#a1a1aa'],
+    '--color-app-line': ['#e4e4e7', '#303035'],
+    '--color-app-accent': ['#166534', '#a3e635'],
+    '--color-app-accent-ink': ['#ffffff', '#14210a'],
+    '--color-app-tint': ['#edf7e5', '#202d13'],
+    '--color-app-danger': ['#b91c1c', '#fca5a5'],
+    '--color-app-danger-tint': ['#fef2f2', '#321819'],
+    '--color-app-warning': ['#854d0e', '#fde68a'],
+    '--color-app-warning-tint': ['#fefce8', '#30270e'],
+    '--color-app-focus': ['#166534', '#bef264'],
+    '--color-app-selection': ['#dcf3c5', '#365314'],
+    '--color-app-shadow': ['#00000014', '#00000055'],
+    '--color-app-clear': ['#ffffff00', '#09090b00'],
+    '--font-app': '"Segoe UI", system-ui, sans-serif',
+    '--font-code': 'Consolas, monospace',
+    '--size-titlebar': '3.4rem',
+    '--size-control': '2.5rem',
+    '--size-icon': '1.1rem',
+    '--size-brand-logo': '1.6rem',
+    '--size-brand-logo-compact': '1.25rem',
+    '--size-form': '42rem',
+    '--size-container': '76rem',
+    '--space-hairline': '0.0625rem',
+    '--radius-app': '0.7rem',
+  },
+});

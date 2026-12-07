@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+test-results/
+*.log
+.env*
+*.tsbuildinfo
+*.zip
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/config.local.json
+workspace.json
+Local State
+*.wav
