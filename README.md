@@ -152,7 +152,7 @@ Unit tests exercise persistence, malformed data, settings, provider request cons
 
 The package check compares shipped main/preload/provider code with current source, starts the executable with a clean test profile, verifies the launched archive and checks its bundled document/WebSocket dependencies. The default command starts the unpacked app; `--portable` starts the portable launcher and verifies its extracted archive against that distribution.
 
-### Background checks with Gemini
+### Background checks with Gemini,,,,,
 
 After connecting and remembering a key in the app, run these checks against the packaged application:
 
