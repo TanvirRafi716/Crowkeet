@@ -103,7 +103,7 @@ For a meeting, share the specific browser or editor window and check the meeting
 
 ## Models and cost
 
-Custom connections use their saved model IDs; the model discovery and migration below apply to Gemini. Answer and transcription providers can bill separately. Local-server support and costs depend on the server you configure.
+Custom connections use their saved model IDs; the model discovery and migration below apply to Gemini. Answer and transcription providers can bill separately. Local-server support and costs depend on the server you configure....
 
 The app lists the models available to your key and lets you choose or enter model IDs in Settings. A valid Gemini key does not guarantee quota or access to every model. Enable the Gemini API and any required billing in your Google project.
 
