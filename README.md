@@ -8,7 +8,7 @@ Open [Crowkeet-AI-0.4.0-x64.exe](release/Crowkeet-AI-0.4.0-x64.exe). Close any o
 
 To run from source, install Node.js 22.13 or newer, then:
 
-```powershell......
+```powershell........
 npm ci
 npm run build
 npm start
