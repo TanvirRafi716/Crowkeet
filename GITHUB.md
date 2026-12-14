@@ -26,7 +26,7 @@ The portable EXE is under `release/` inside the delivery ZIP. Upload it as an as
 
 Node.js 22.13 or newer is required:
 
-```powershell
+```powershell....
 npm ci
 npm run build
 npm test
