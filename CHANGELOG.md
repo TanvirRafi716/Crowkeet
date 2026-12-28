@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Return to Sessions after ending a conversation from the workspace or floating overlay.
+- Send text-only messages as plain text to OpenAI-compatible servers and support provider model discovery.
+- Update Windows app branding to Crowkeet.
+
 ## 0.4.0
 
 - Save multiple OpenAI-compatible, Anthropic Messages and Gemini REST connections with independent encrypted keys, Base URLs and model IDs.
