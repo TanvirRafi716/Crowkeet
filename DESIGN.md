@@ -1,5 +1,5 @@
 ---
-name: Crowkeet AI
+name: Crowkeet
 description: Reference-derived Windows desktop assistant with Gemini API-key access.
 colors:
   app-ground: "light-dark(#fafafa, #09090b)"
@@ -11,6 +11,7 @@ colors:
   app-accent: "light-dark(#166534, #a3e635)"
   app-accent-ink: "light-dark(#ffffff, #14210a)"
   app-tint: "light-dark(#edf7e5, #202d13)"
+  app-brand-edge: "light-dark(#c7dabd, #425632)"
   app-danger: "light-dark(#b91c1c, #fca5a5)"
   app-danger-tint: "light-dark(#fef2f2, #321819)"
   app-warning: "light-dark(#854d0e, #fde68a)"
@@ -30,6 +31,11 @@ colors:
   library-error-muted: "light-dark(#ffc4be, #ff98903D)"
   library-error-ink: "light-dark(#76000c, #ffaea7)"
 typography:
+  wordmark:
+    fontFamily: '"Segoe UI", system-ui, sans-serif'
+    fontSize: "1.25rem"
+    fontWeight: 720
+    letterSpacing: "-0.035em"
   headline:
     fontFamily: '"Segoe UI", system-ui, sans-serif'
     fontSize: "1.75rem"
@@ -168,13 +174,13 @@ components:
     textColor: "{colors.app-ink}"
 ---
 
-# Design System: Crowkeet AI
+# Design System: Crowkeet
 
 ## Overview
 
 **Creative North Star: "Reference-derived neutral light shell and dark live overlay"**
 
-Crowkeet AI preserves the supplied ParakeetAI desktop direction: compact rounded controls, understated borders, green active actions, and familiar Windows sans typography. This phrase comes from the pinned surface contract; it is a factual reference label, not a new metaphor. Gemini API-key connection replaces account access. The title bar and settings identify an independent Gemini edition. The user chose the Crowkeet AI name after the initial Parakeet Gemini build; the layout and theme retain their reference-derived structure.
+Crowkeet keeps compact rounded controls, understated borders, green active actions, and familiar Windows typography. The supplied raven sits in a softly tinted frame across the title bars and floating dock. The dock's restore button has a visible keyboard focus ring, and its press animation follows the system’s reduced-motion preference.
 
 The implemented system uses neutral light and dark surfaces, line-separated forms and session rows, and separate transcript and answer regions. The floating answer window uses dark mode regardless of the main window's theme. Interface icons are Lucide line SVGs. The user supplied the black and white raven-with-headphones logos now used in the title bars: black for light mode, white for dark mode, with Windows mode following the effective system preference. The dark overlay always uses white. Segoe UI and Consolas use system stacks.
 

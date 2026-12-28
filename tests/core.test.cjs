@@ -10,10 +10,11 @@ const { listModels, selectAnswerModel, readSSE, answerRequest, generateAnswer, L
 
 const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'parakeet-test-'));
 
-test('Crowkeet AI restores the legacy workspace while explicit test profiles stay isolated', () => {
+test('Crowkeet selects existing profiles without moving them and keeps explicit profiles isolated', () => {
   const directory = temporary();
   try {
-    const current = path.join(directory, 'Crowkeet AI');
+    const current = path.join(directory, 'Crowkeet');
+    const previous = path.join(directory, 'Crowkeet AI');
     const legacy = path.join(directory, 'Parakeet Gemini');
     assert.equal(workspaceDirectory(directory), current);
     const store = new LocalStore(legacy);
@@ -23,8 +24,19 @@ test('Crowkeet AI restores the legacy workspace while explicit test profiles sta
     const restored = new LocalStore(workspaceDirectory(directory));
     assert.equal(restored.session(session.id).title, 'Preserved session');
     assert.equal(restored.data.encryptedKey, 'synthetic-encrypted-credential');
+    const previousStore = new LocalStore(previous);
+    const previousSession = previousStore.create({ title: 'Crowkeet AI session' });
+    previousStore.save();
+    assert.equal(new LocalStore(workspaceDirectory(directory)).session(previousSession.id).title, 'Crowkeet AI session');
     assert.equal(workspaceDirectory(directory, path.join(directory, 'isolated-test')), path.join(directory, 'isolated-test'));
     new LocalStore(current).save();
+    assert.equal(workspaceDirectory(directory), previous);
+    fs.writeFileSync(path.join(current, 'workspace.json'), '');
+    assert.equal(workspaceDirectory(directory), previous);
+    fs.rmSync(path.join(current, 'workspace.json'));
+    const currentStore = new LocalStore(current);
+    currentStore.data.settings.theme = 'dark';
+    currentStore.save();
     assert.equal(workspaceDirectory(directory), current);
   } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 });

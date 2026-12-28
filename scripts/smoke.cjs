@@ -32,14 +32,14 @@ async function launch() {
   await page.getByRole('button', { name: 'Minimize', exact: true }).click();
   const overlay = app.windows().find(window => window.url().includes('overlay=1')) || await app.waitForEvent('window', { predicate: window => window !== page, timeout: 15000 });
   overlay.on('pageerror', error => errors.push(error.message));
-  await overlay.getByRole('toolbar', { name: 'Crowkeet AI floating bar', exact: true }).waitFor();
+  await overlay.getByRole('toolbar', { name: 'Crowkeet floating bar', exact: true }).waitFor();
   await app.evaluate(({ BrowserWindow }) => new Promise(resolve => {
     const window = BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('overlay=1'));
     if (window.isVisible()) resolve(); else window.once('show', resolve);
   }));
   minimizedWindows.push(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(window => ({ role: window.webContents.getURL().includes('overlay=1') ? 'overlay' : 'main', visible: window.isVisible(), top: window.isAlwaysOnTop(), bounds: window.getBounds() }))));
   await overlay.screenshot({ path: path.join(captures, startupWindows.length === 1 ? 'floating-bar-light.png' : 'floating-bar-restored.png') });
-  await overlay.getByRole('button', { name: 'Open Crowkeet AI', exact: true }).click();
+  await overlay.getByRole('button', { name: 'Open Crowkeet', exact: true }).click();
   return page;
 }
 
@@ -80,8 +80,8 @@ async function loadedLogo(page, color) {
       main.minimize();
     }));
     const floatingPage = app.windows().find(window => window.url().includes('overlay=1'));
-    await floatingPage.getByRole('toolbar', { name: 'Crowkeet AI floating bar', exact: true }).waitFor();
-    await floatingPage.getByRole('button', { name: 'Open Crowkeet AI', exact: true }).click();
+    await floatingPage.getByRole('toolbar', { name: 'Crowkeet floating bar', exact: true }).waitFor();
+    await floatingPage.getByRole('button', { name: 'Open Crowkeet', exact: true }).click();
   });
   await check('main process rejects a foreign Electron window at the IPC boundary', async () => {
     const response = await app.evaluate(async ({ BrowserWindow }) => {
@@ -95,8 +95,8 @@ async function loadedLogo(page, color) {
   });
   await check('API-key onboarding replaces account login', async () => {
     await page.getByRole('heading', { name: 'Your key. Your assistant.' }).waitFor();
-    assert.equal(await page.title(), 'Crowkeet AI');
-    await page.locator('.brand').getByText('Crowkeet AI', { exact: true }).waitFor();
+    assert.equal(await page.title(), 'Crowkeet');
+    await page.locator('.brand').getByText('Crowkeet', { exact: true }).waitFor();
     await loadedLogo(page, 'black');
     assert.equal(await page.getByText(/sign in|sign up|continue with google/i).count(), 0);
     await page.screenshot({ path: path.join(captures, 'connect.png') });
@@ -199,7 +199,7 @@ async function loadedLogo(page, color) {
     })();
     assert.ok(overlay);
     await overlay.locator('.markdown pre').waitFor();
-    await overlay.locator('.brand').getByText('Crowkeet AI', { exact: true }).waitFor();
+    await overlay.locator('.brand').getByText('Crowkeet', { exact: true }).waitFor();
     await loadedLogo(overlay, 'white');
     const state = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(window => ({ top: window.isAlwaysOnTop(), url: window.webContents.getURL() })));
     assert.equal(state.find(window => window.url.includes('overlay=1')).top, true);
@@ -271,7 +271,7 @@ async function loadedLogo(page, color) {
     await page.screenshot({ path: path.join(captures, 'settings.png') });
     await page.getByRole('button', { name: 'Minimize', exact: true }).click();
     const dock = app.windows().find(window => window.url().includes('overlay=1'));
-    await dock.getByRole('toolbar', { name: 'Crowkeet AI floating bar', exact: true }).waitFor();
+    await dock.getByRole('toolbar', { name: 'Crowkeet floating bar', exact: true }).waitFor();
     await loadedLogo(dock, 'white');
     await dock.screenshot({ path: path.join(captures, 'floating-bar-dark.png') });
     await dock.getByRole('button', { name: 'Open settings', exact: true }).click();
@@ -361,7 +361,7 @@ async function loadedLogo(page, color) {
     assert.equal(state.sessions[0].messages.filter(message => message.role === 'assistant').length, 2);
     await overlay.getByText('Synthetic answer 2 complete.', { exact: true }).waitFor();
     await overlay.getByRole('button', { name: 'Minimize to floating bar', exact: true }).click();
-    await overlay.getByRole('toolbar', { name: 'Crowkeet AI floating bar', exact: true }).waitFor();
+    await overlay.getByRole('toolbar', { name: 'Crowkeet floating bar', exact: true }).waitFor();
     assert.equal((await page.evaluate(() => window.parakeet.invoke('bootstrap'))).sources.microphone, 'listening');
     await overlay.getByRole('button', { name: 'Show answers', exact: true }).click();
     await overlay.getByText('Synthetic answer 2 complete.', { exact: true }).waitFor();
@@ -374,8 +374,13 @@ async function loadedLogo(page, color) {
     await overlay.getByRole('button', { name: 'Pause listening', exact: true }).click();
     await page.getByRole('button', { name: 'Start listening', exact: true }).waitFor();
     await overlay.getByRole('button', { name: 'End session', exact: true }).click();
-    await overlay.getByRole('button', { name: 'New session', exact: true }).waitFor();
-    assert.equal((await page.evaluate(() => window.parakeet.invoke('bootstrap'))).overlayVisible, true);
+    await page.getByRole('heading', { name: 'Your sessions' }).waitFor({ timeout: 4000 });
+    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => !w.webContents.getURL().includes('overlay=1')).isVisible()), true);
+    assert.equal((await page.evaluate(() => window.parakeet.invoke('bootstrap'))).overlayVisible, false);
+    const menu = page.getByRole('navigation', { name: 'Main navigation' });
+    await menu.getByRole('button', { name: 'Settings', exact: true }).click();
+    await menu.getByRole('button', { name: 'New session', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Session name', exact: true }).waitFor();
     await page.evaluate(async () => { await window.parakeet.invoke('showOverlay'); await window.parakeet.invoke('showOverlay'); });
     assert.equal((await page.evaluate(() => window.parakeet.invoke('bootstrap'))).overlayVisible, true);
     await overlay.getByRole('button', { name: 'Hide overlay', exact: true }).click();

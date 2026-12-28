@@ -1,10 +1,10 @@
-# Crowkeet AI
+# Crowkeet
 
 A Windows desktop conversation assistant powered by your own **Gemini API key** or a saved **OpenAI-compatible, Anthropic Messages or Gemini REST connection**. There is no app login, signup, subscription server, or ParakeetAI account dependency.
 
 ## Run
 
-Open [Crowkeet-AI-0.4.0-x64.exe](release/Crowkeet-AI-0.4.0-x64.exe). Close any older Parakeet Gemini or Crowkeet AI window before starting this version so Windows opens the updated app. The app opens as a floating window above other apps, without a normal Windows taskbar button. On first launch, paste a key from [Google AI Studio](https://aistudio.google.com/apikey), or choose **Connect another provider**. “Remember on this device” encrypts keys using Electron safeStorage backed by Windows. Existing remembered connections are restored automatically.
+Open [Crowkeet-0.4.0-x64.exe](release/Crowkeet-0.4.0-x64.exe). Quit any older Crowkeet or Parakeet Gemini instance from the Windows tray before starting this build. The app opens as a floating window above other apps, without a normal Windows taskbar button. On first launch, paste a key from [Google AI Studio](https://aistudio.google.com/apikey), or choose **Connect another provider**. “Remember on this device” encrypts keys using Electron safeStorage backed by Windows. Existing remembered connections are restored automatically.
 
 To run from source, install Node.js 22.13 or newer, then:
 
@@ -34,9 +34,9 @@ node node_modules/electron/install.js
 4. Press **Start session**. Listening starts and the floating overlay opens automatically. Speak a question and pause to receive an answer. Existing sessions use **Start listening** or **Resume session**.
 5. Press **Take SS** to capture and answer a question visible on your screen in one click. **Attach screenshot** remains available for adding an image to a typed question.
 6. Use the overlay's **Pause listening**, **Resume listening**, **Auto answer**, and source selector without returning to the workspace. **Floating overlay** or **Ctrl + Shift + Space** shows/hides it. Settings can disable opening it automatically.
-7. End the session. Reopen it from **Sessions**, add notes, export Markdown, or delete it with confirmation.
+7. Press **End session** in the workspace or overlay to save and return to **Sessions**. Reopen the conversation, start a new session, or open **Settings**.
 
-Press **Minimize** to keep a small floating bar on the desktop. Its center Crowkeet logo restores the workspace, its settings button opens Settings, and its answer-window button opens the answer panel. The bar can be dragged between its buttons. Minimizing keeps an active session listening. The answer panel has its own **Minimize to floating bar** control. The app also has a Windows tray icon for reopening its windows or quitting.
+Press **Minimize** to keep a small floating bar on the desktop. Drag it by the dotted grip on the left. Select the raven to restore the workspace, the sliders to open Settings, or the window icon to open the answer panel. Minimizing keeps an active session listening. The answer panel has its own **Minimize to floating bar** control. The app also has a Windows tray icon for reopening its windows or quitting.
 
 ### Provider connections in 0.4.0
 
@@ -115,7 +115,7 @@ Live Transcribe does not provide speaker diarization or word-level timestamps. �
 
 ## Data and credentials
 
-`%APPDATA%\Crowkeet AI\workspace.json` stores sessions, settings, model metadata and an encrypted key when remembering is enabled. Existing installations reuse `%APPDATA%\Parakeet Gemini\workspace.json` if no Crowkeet AI workspace exists, preserving their key and history without copying or deleting data. The application can show the actual folder through **Settings → Open data folder**.
+`%APPDATA%\Crowkeet\workspace.json` stores sessions, settings, model metadata and an encrypted key when remembering is enabled. Crowkeet looks for saved data in `Crowkeet`, `Crowkeet AI`, then `Parakeet Gemini`. A blank file or default settings alone take lower priority than saved data. Existing workspaces are opened in place. Check the active folder through **Settings → Open data folder**.
 
 API keys stay in the Electron main process after entry. The renderer receives connection status, not decrypted keys. Saved keys have no plaintext fallback; remembering can be disabled if Windows encryption is unavailable. Session text is stored locally as JSON. Selected audio goes to the configured transcription provider; questions, context and screenshots go to the selected answer provider. Gemini requests go directly to Google's API.
 

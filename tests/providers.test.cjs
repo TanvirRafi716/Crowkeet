@@ -4,13 +4,30 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { randomUUID } = require('node:crypto');
-const { providerConfig, generateProviderAnswer } = require('../electron/providers.cjs');
+const { providerConfig, generateProviderAnswer, listProviderModels } = require('../electron/providers.cjs');
 const { WhisperTranscriber } = require('../electron/whisper.cjs');
 const { LocalStore } = require('../electron/store.cjs');
 
 const config = (type = 'openai') => ({ name: 'Fixture', type, baseUrl: 'https://provider.example/v1/', model: 'org/vision-model', transcriptionModel: 'whisper-1' });
 const body = { systemInstruction: { parts: [{ text: 'Answer the question.' }] }, contents: [{ role: 'user', parts: [{ text: 'What is shown?' }, { inlineData: { mimeType: 'image/jpeg', data: 'synthetic-image' } }] }], generationConfig: { maxOutputTokens: 200 } };
 const events = values => new Response(values.map(value => `data: ${JSON.stringify(value)}\n\n`).join('') + 'data: [DONE]\n\n', { headers: { 'content-type': 'text/event-stream' } });
+
+test('model discovery uses the entered endpoint and returns unique usable model IDs only', async () => {
+  const ids = await listProviderModels({ type: 'openai', baseUrl: 'https://fixture.example/v1/chat/completions', key: 'example-token' }, async (url, options) => {
+    assert.equal(url, 'https://fixture.example/v1/models');
+    assert.equal(options.headers.authorization, 'Bearer example-token');
+    assert.equal(options.redirect, 'error');
+    return Response.json({ data: [{ id: 'org/chat' }, { id: 'org/chat' }, { id: 'bad id' }, {}, { id: 'whisper-1' }] });
+  });
+  assert.deepEqual(ids, ['org/chat', 'whisper-1']);
+});
+
+test('model discovery never sends keys to blank or insecure destinations and offers manual entry on errors', async () => {
+  for (const baseUrl of ['', 'http://fixture.example/v1']) {
+    await assert.rejects(listProviderModels({ type: 'openai', baseUrl, key: 'example-token' }, () => assert.fail('no request')), /URL|HTTPS/);
+  }
+  await assert.rejects(listProviderModels({ type: 'openai', baseUrl: 'https://fixture.example', key: 'example-token' }, async () => new Response('example-token', { status: 404 })), /404.*manual/i);
+});
 
 test('provider validation supports namespaced models and localhost but rejects embedded credentials and URL secrets', () => {
   assert.equal(providerConfig({ ...config(), baseUrl: 'https://provider.example/v1/chat/completions' }).baseUrl, 'https://provider.example/v1');
@@ -31,6 +48,14 @@ test('OpenAI-compatible streaming sends image data and bearer auth to the config
   assert.equal(request.body.model, 'org/vision-model');
   assert.equal(request.body.messages.at(-1).content[1].image_url.url, 'data:image/jpeg;base64,synthetic-image');
   assert.equal(request.options.redirect, 'error');
+});
+
+test('text-only OpenAI-compatible servers receive plain text for questions and prior answers', async () => {
+  const request = { ...body, contents: [{ role: 'model', parts: [{ text: 'First' }] }, { role: 'user', parts: [{ text: 'Next?' }] }] };
+  await generateProviderAnswer({ provider: config(), key: 'example', body: request, fetcher: async (_, options) => {
+    assert.deepEqual(JSON.parse(options.body).messages.slice(1), [{ role: 'assistant', content: 'First' }, { role: 'user', content: 'Next?' }]);
+    return events([{ choices: [{ delta: { content: '42' } }] }]);
+  } });
 });
 
 test('Anthropic streams Messages text and converts screenshots into base64 image blocks', async () => {

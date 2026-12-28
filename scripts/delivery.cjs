@@ -5,9 +5,9 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const { version } = require('../package.json');
-const executable = `Crowkeet-AI-${version}-x64.exe`;
-const archive = `Crowkeet-AI-${version}-source-and-exe.zip`;
-const sourceArchive = `Crowkeet-AI-${version}-source.zip`;
+const executable = `Crowkeet-${version}-x64.exe`;
+const archive = `Crowkeet-${version}-source-and-exe.zip`;
+const sourceArchive = `Crowkeet-${version}-source.zip`;
 const release = path.join(root, 'release');
 if (!fs.existsSync(path.join(release, executable))) throw new Error('Build the portable executable before creating the delivery.');
 
@@ -29,8 +29,8 @@ for (const file of selected) {
   if (/AIza[0-9A-Za-z_-]{30,}/.test(text) || /(?:sk-(?:(?:proj|ant|svcacct)-)?|gsk_|xai-|hf_)[0-9A-Za-z_-]{20,}/.test(text) || /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text)) throw new Error(`Credential-like material found in ${file}; delivery stopped without printing it.`);
 }
 const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const manifest = { product: 'Crowkeet AI', version, executable, executableSha256: hash(path.join(release, executable)), sourceFiles: selected.map(file => ({ path: file.replaceAll('\\', '/'), sha256: hash(path.join(root, file)) })), excluded: ['node_modules', 'dist', 'test-results', '.impeccable/review', 'personal profiles', 'API keys', 'original ParakeetAI installer/analysis'], verification: 'See VERIFICATION.md for exact scope and limitations.' };
-const manifestPath = path.join(release, `Crowkeet-AI-${version}-delivery.json`);
+const manifest = { product: 'Crowkeet', version, executable, executableSha256: hash(path.join(release, executable)), sourceFiles: selected.map(file => ({ path: file.replaceAll('\\', '/'), sha256: hash(path.join(root, file)) })), excluded: ['node_modules', 'dist', 'test-results', '.impeccable/review', 'personal profiles', 'API keys', 'original ParakeetAI installer/analysis'], verification: 'See VERIFICATION.md for exact scope and limitations.' };
+const manifestPath = path.join(release, `Crowkeet-${version}-delivery.json`);
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
 // Python's zipfile preserves dotfiles and verifies every entry rather than relying on shell wildcard behavior.
@@ -44,15 +44,15 @@ for name, entries in [(sys.argv[3], files + extra), (sys.argv[4], files)]:
     destination = root / 'release' / name
     with zipfile.ZipFile(destination, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for relative in entries:
-            archive.write(root / relative, 'Crowkeet-AI/' + relative)
+            archive.write(root / relative, 'Crowkeet/' + relative)
     with zipfile.ZipFile(destination) as archive:
         bad = archive.testzip()
         if bad: raise RuntimeError('Corrupt ZIP entry: ' + bad)
         for item in manifest['sourceFiles']:
-            actual = hashlib.sha256(archive.read('Crowkeet-AI/' + item['path'])).hexdigest()
+            actual = hashlib.sha256(archive.read('Crowkeet/' + item['path'])).hexdigest()
             if actual != item['sha256']: raise RuntimeError('Source hash mismatch: ' + item['path'])
         if len(entries) > len(files):
-            actual = hashlib.sha256(archive.read('Crowkeet-AI/release/' + manifest['executable'])).hexdigest()
+            actual = hashlib.sha256(archive.read('Crowkeet/release/' + manifest['executable'])).hexdigest()
             if actual != manifest['executableSha256']: raise RuntimeError('EXE hash mismatch')
     print(json.dumps({'file': str(destination), 'entries': len(entries), 'bytes': destination.stat().st_size, 'sha256': hashlib.sha256(destination.read_bytes()).hexdigest(), 'zipIntegrity': 'passed', 'sourceHashes': 'passed'}))
 `;

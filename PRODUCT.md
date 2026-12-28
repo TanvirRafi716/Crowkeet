@@ -14,7 +14,7 @@ React and Electron were proposed in the provider question. The user selected Gem
 
 ## Product Purpose
 
-Crowkeet AI recreates the ParakeetAI desktop workflows with no login or signup. Connect a user-supplied Gemini key or another saved API connection.
+Crowkeet provides desktop conversation workflows with no login or signup. Connect a user-supplied Gemini key or another saved API connection.
 
 ## Capabilities and Constraints
 
@@ -38,7 +38,7 @@ Original private prompts and backend routing are unavailable. Equivalent product
 
 ## Brand Commitments
 
-The user requested "same to same" ParakeetAI behavior and interface and subsequently named the app **Crowkeet AI**. Use that name in the main window, overlay and executable. Preserve the reference's familiar desktop layout and compact overlay rather than inventing a new visual direction. Identify this as an independent implementation with user-configured providers.
+Use **Crowkeet** in the main window, overlay, tray and executable. Preserve the familiar desktop layout and compact overlay. Users connect their own providers.
 
 The user supplied transparent black and white raven-with-headphones logos. Use the black logo in light mode and the white logo in dark mode. Follow the effective Windows theme when system mode is selected. The floating overlay remains dark and uses the white logo. Preserve the supplied artwork.
 

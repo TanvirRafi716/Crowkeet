@@ -195,7 +195,7 @@ const visibleWorkspace = () => page.evaluate(() => window.parakeet.invoke('resto
   });
   await check('mock interview starts with a spoken question, mutes during playback and follows the candidate answer', async () => {
     await page.getByRole('button', { name: 'End session', exact: true }).click();
-    await page.getByRole('button', { name: 'Back to sessions', exact: true }).click();
+    await page.getByRole('heading', { name: 'Your sessions' }).waitFor();
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'New session', exact: true }).click();
     await page.getByRole('textbox', { name: 'Session name', exact: true }).fill('Mock interview (synthetic)');
     await page.getByLabel('Practice with an AI interviewer', { exact: true }).check();

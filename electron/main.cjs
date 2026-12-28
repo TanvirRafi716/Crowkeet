@@ -10,7 +10,7 @@ const { AutoAnswerQueue, acceptsSource } = require('./auto-answer.cjs');
 const { parseAnswer, correctVocabulary } = require('./structured.cjs');
 const { importJob } = require('./web-context.cjs');
 const { MeetingMonitor } = require('./meeting.cjs');
-const { providerConfig, generateProviderAnswer, providerError } = require('./providers.cjs');
+const { providerConfig, generateProviderAnswer, providerError, listProviderModels } = require('./providers.cjs');
 const { WhisperTranscriber } = require('./whisper.cjs');
 
 const { productName, workspaceDirectory } = require('./identity.cjs');
@@ -33,7 +33,7 @@ const meetingMonitor = new MeetingMonitor(name => {
   if (live.size) return;
   meetingDetected = name; emit({ type: 'meeting', app: name });
   if (Notification.isSupported()) {
-    const notification = new Notification({ title: `${name} detected`, body: 'Open Crowkeet AI to prepare a session. Listening starts only when you press Start.' });
+    const notification = new Notification({ title: `${name} detected`, body: `Open ${productName} to prepare a session. Listening starts only when you press Start.` });
     notification.on('click', () => restoreWorkspace({ page: 'new' }).catch(() => {})); notification.show();
   }
 });
@@ -583,6 +583,7 @@ const methods = {
     shortcutStatus, warning: keyWarning || store.warning || '', version: app.getVersion(),
   }),
   connect: connectKey,
+  listProviderModels: input => listProviderModels(input),
   saveProvider,
   activateProvider: ({ id }) => activateProvider(id),
   deleteProvider: ({ id }) => {
@@ -641,7 +642,9 @@ const methods = {
     if (id !== activeId) throw new Error('This session is not active.');
     await stopLive(); currentGeneration?.controller.abort();
     const target = store.session(id); target.endedAt = new Date().toISOString(); store.save();
-    emitSession(target); return target;
+    emitSession(target);
+    await restoreWorkspace({ page: 'history' });
+    return target;
   },
   ask: ({ sessionId, prompt, screenshotIds }) => ask({ sessionId, prompt, screenshotIds }),
   stopAnswer: () => { autoAnswers.cancel(); detectionController?.abort(); detectionController = null; currentGeneration?.controller.abort(); return true; },

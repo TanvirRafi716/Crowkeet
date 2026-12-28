@@ -74,7 +74,7 @@ let application;
   report.checks.push({ name: 'An 80 percent opacity overlay remains excluded from actual desktop capture', passed: true, ...translucent });
   await page.evaluate(() => window.parakeet.invoke('window', { action: 'minimize' }));
   const dock = application.windows().find(window => window.url().includes('overlay=1'));
-  await dock.getByRole('toolbar', { name: 'Crowkeet AI floating bar', exact: true }).waitFor();
+  await dock.getByRole('toolbar', { name: 'Crowkeet floating bar', exact: true }).waitFor();
   const protectedDock = await capture('capture-protected-dock.png');
   assert.ok(protectedDock.fixtureFraction > 0.95, 'The minimized logo bar must remain excluded from desktop capture.');
   report.checks.push({ name: 'The minimized floating logo bar remains excluded from actual desktop capture', passed: true, ...protectedDock });

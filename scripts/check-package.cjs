@@ -12,7 +12,7 @@ const directory = path.join(root, 'release/win-unpacked');
 const archive = path.join(directory, 'resources/app.asar');
 const portable = process.argv.includes('--portable');
 const { version, build: { productName } } = require('../package.json');
-const executable = portable ? path.join(root, 'release', `Crowkeet-AI-${version}-x64.exe`) : path.join(directory, `${productName}.exe`);
+const executable = portable ? path.join(root, 'release', `${productName}-${version}-x64.exe`) : path.join(directory, `${productName}.exe`);
 const hash = data => createHash('sha256').update(data).digest('hex');
 const checks = [];
 const env = { ...process.env, PARAKEET_DATA_DIR: path.join(root, 'test-results', `${portable ? 'portable' : 'package'}-profile-${randomUUID()}`) };
@@ -41,7 +41,7 @@ async function verifyPortableLauncher() {
     assert.equal(launched.title, productName);
     assert.equal(path.basename(launched.path), `${productName}.exe`);
     assert.equal(hash(fs.readFileSync(path.join(path.dirname(launched.path), 'resources/app.asar'))), hash(fs.readFileSync(archive)));
-    checks.push('The normal portable launcher opens a Crowkeet AI native window with an archive matching the verified distribution.');
+    checks.push('The normal portable launcher opens a Crowkeet native window with an archive matching the verified distribution.');
     const workspace = JSON.parse(fs.readFileSync(path.join(env.PARAKEET_DATA_DIR, 'workspace.json'), 'utf8'));
     assert.equal(workspace.encryptedKey, ''); assert.deepEqual(workspace.sessions, []);
     checks.push('The portable application starts with empty history and no saved key in its isolated test profile.');
@@ -116,8 +116,8 @@ async function verifyPortableLauncher() {
     main.minimize();
   }));
   const floating = application.windows().find(window => window.url().includes('overlay=1'));
-  await floating.getByRole('toolbar', { name: 'Crowkeet AI floating bar', exact: true }).waitFor();
-  await floating.getByRole('button', { name: 'Open Crowkeet AI', exact: true }).click();
+  await floating.getByRole('toolbar', { name: 'Crowkeet floating bar', exact: true }).waitFor();
+  await floating.getByRole('button', { name: 'Open Crowkeet', exact: true }).click();
   await page.getByRole('heading', { name: 'Your key. Your assistant.' }).waitFor();
   checks.push('The packaged app minimizes to its logo bar and clicking the logo restores the workspace.');
   await application.close(); application = null;

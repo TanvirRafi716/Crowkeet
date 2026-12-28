@@ -96,6 +96,8 @@ const report = { startedAt: new Date().toISOString(), finishedAt: null, target: 
   console.log('PASS real Gemini answer uses the live transcript');
   await pause();
   await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await page.getByRole('heading', { name: 'Your sessions' }).waitFor();
+  await page.locator('.history-open').first().click();
   await page.getByRole('button', { name: 'Resume session', exact: true }).waitFor();
   const saved = JSON.parse(fs.readFileSync(workspaceFile, 'utf8')).sessions[0];
   if (!saved.endedAt || !saved.transcript.length || !saved.messages.some(message => message.role === 'assistant' && message.status === 'done')) throw new Error('The completed transcript and answer were not persisted.');

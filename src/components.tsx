@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -12,11 +12,18 @@ import { bridge } from './bridge';
 import type { CSSProperties } from 'react';
 import type { Model, Settings, Source, SourceStatus, AnswerPreferences as Preferences } from './types';
 
+// The 56px dock has no room to render a popover above or below a control.
+export const DockContext = createContext(false);
+
 export function Action({ label, icon, onClick, variant = 'secondary', size = 'sm', disabled = false, loading = false, iconOnly = false, current, pressed }: {
   label: string; icon?: ReactNode; onClick?: () => void; variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
   size?: 'sm' | 'md' | 'lg'; disabled?: boolean; loading?: boolean; iconOnly?: boolean; current?: boolean; pressed?: boolean;
 }) {
-  return <Button label={label} icon={icon} onClick={onClick} variant={variant} size={size} isDisabled={disabled} isLoading={loading} isIconOnly={iconOnly} tooltip={iconOnly ? label : undefined} aria-current={current ? 'page' : undefined} aria-pressed={pressed} />;
+  const dock = useContext(DockContext);
+  return <Button label={label} icon={icon} onClick={onClick} variant={variant} size={size} isDisabled={disabled} isLoading={loading} isIconOnly={iconOnly}
+    tooltip={iconOnly && !dock ? label : undefined}
+    ref={iconOnly && dock ? button => { if (button) button.title = label; } : undefined}
+    aria-current={current ? 'page' : undefined} aria-pressed={pressed} />;
 }
 
 export function TakeScreenshot({ notify, disabled = false, iconOnly = false }: { notify: (text: string) => void; disabled?: boolean; iconOnly?: boolean }) {
@@ -31,15 +38,19 @@ export function TakeScreenshot({ notify, disabled = false, iconOnly = false }: {
   return <Action label="Take SS" icon={<ScanLine />} iconOnly={iconOnly} variant={iconOnly ? 'ghost' : 'secondary'} disabled={disabled} loading={capturing} onClick={() => void take()} />;
 }
 
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function BrandMark() {
   const { mode } = useTheme();
-  return <HStack gap={2} vAlign="center" className="brand"><img src={`./branding/crowkeet-${mode === 'dark' ? 'white' : 'black'}.png`} alt="" aria-hidden="true" draggable={false} className="brand-logo" /><Text type="inherit">Crowkeet AI</Text>{!compact && <Text type="supporting" size="xsm">Local edition</Text>}</HStack>;
+  return <img src={`./branding/crowkeet-${mode === 'dark' ? 'white' : 'black'}.png`} alt="" aria-hidden="true" draggable={false} className="brand-logo" />;
+}
+
+export function Brand() {
+  return <HStack gap={2} vAlign="center" className="brand"><BrandMark /><Text type="inherit">Crowkeet</Text></HStack>;
 }
 
 export function TitleBar({ overlay = false, children }: { overlay?: boolean; children?: ReactNode }) {
   const act = (action: string) => { void bridge.invoke('window', { action }); };
   return <HStack as="header" hAlign="between" vAlign="center" className={`titlebar ${overlay ? 'overlay-titlebar' : ''}`}>
-    <Brand compact={overlay} />
+    <Brand />
     {children}
     <HStack gap={0} className="window-controls">
       <Action label={overlay ? 'Minimize to floating bar' : 'Minimize'} icon={<Minus />} iconOnly variant="ghost" onClick={() => act('minimize')} />

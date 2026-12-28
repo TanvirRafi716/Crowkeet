@@ -1,5 +1,5 @@
 {
-  "name": "crowkeet-ai-desktop",
+  "name": "crowkeet-desktop",
   "version": "0.4.0",
   "private": true,
   "description": "A local-first desktop conversation assistant using your Gemini API key.",
@@ -11,6 +11,7 @@
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
     "test:ui": "node scripts/smoke.cjs",
+    "test:branding": "node scripts/branding-check.cjs",
     "test:parity": "node scripts/parity-check.cjs",
     "test:screenshot": "node scripts/screenshot-check.cjs",
     "test:providers": "node scripts/provider-check.cjs",
@@ -21,7 +22,7 @@
   },
   "build": {
     "appId": "local.parakeet.gemini",
-    "productName": "Crowkeet AI",
+    "productName": "Crowkeet",
     "directories": {
       "output": "release"
     },
@@ -34,10 +35,10 @@
       "target": [
         "portable"
       ],
-      "signAndEditExecutable": false
+      "signExecutable": false
     },
     "portable": {
-      "artifactName": "Crowkeet-AI-${version}-${arch}.exe"
+      "artifactName": "Crowkeet-${version}-${arch}.exe"
     }
   },
   "dependencies": {

@@ -6,7 +6,7 @@ const allowed = new Set([
   'endSession', 'ask', 'stopAnswer', 'prepareCapture', 'captureScreen', 'answerScreen', 'importDocument', 'exportSession',
   'copy', 'displays', 'toggleOverlay', 'showOverlay', 'controlListening', 'reportAudioError', 'restoreMain', 'external', 'dataFolder', 'openLink', 'window',
   'clearTranscript', 'importJob', 'deleteDocument', 'getScreenshot', 'stopVoice',
-  'saveProvider', 'activateProvider', 'deleteProvider', 'testProvider',
+  'saveProvider', 'activateProvider', 'deleteProvider', 'testProvider', 'listProviderModels',
 ]);
 
 contextBridge.exposeInMainWorld('parakeet', {

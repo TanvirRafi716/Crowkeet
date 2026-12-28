@@ -8,6 +8,7 @@ import { RefreshCw, FolderOpen, ExternalLink, ShieldCheck, LogOut } from 'lucide
 import { Action, AnswerPreferences, AutoAnswerPreferences, Confirm, KeyForm, SelectField, LANGUAGES } from '../components';
 import { bridge } from '../bridge';
 import ProviderConnections from '../ProviderConnections';
+import { supportsWhisper } from '../providerPresets';
 import type { Model, ContextDocument, ProviderConnection, Settings as AppSettings } from '../types';
 
 export default function Settings({ settings, models, library, providers, geminiConnected, shortcutStatus, onChange, onConnected, notify }: {
@@ -54,7 +55,7 @@ export default function Settings({ settings, models, library, providers, geminiC
       <AutoAnswerPreferences settings={settings} onChange={onChange} />
     </VStack>
     <VStack gap={4} className="settings-section"><Heading level={2}>Audio & capture</Heading>
-      <SelectField label="Transcription provider" value={settings.transcriptionProviderId} options={[{ value: 'gemini', label: `Gemini Live${geminiConnected ? '' : ' (connect key)'}` }, ...providers.filter(provider => provider.type === 'openai').map(provider => ({ value: provider.id, label: `${provider.name} · ${provider.transcriptionModel}` }))]} onChange={transcriptionProviderId => void onChange({ transcriptionProviderId })} />
+      <SelectField label="Transcription provider" value={settings.transcriptionProviderId} options={[{ value: 'gemini', label: `Gemini Live${geminiConnected ? '' : ' (connect key)'}` }, ...providers.filter(supportsWhisper).map(provider => ({ value: provider.id, label: `${provider.name} · ${provider.transcriptionModel}` }))]} onChange={transcriptionProviderId => void onChange({ transcriptionProviderId })} />
       <p className="muted small">Gemini uses its Live API. OpenAI-compatible servers use /audio/transcriptions with four-second audio chunks, so text arrives with a short delay. The server must support that endpoint; its chat API alone is not enough.</p>
       <HStack className="context-fields"><Switch label="Microphone" description="Your voice" value={settings.microphone} onChange={microphone => void onChange({ microphone })} /><Switch label="System audio" description="Other speaker / desktop audio" value={settings.systemAudio} onChange={systemAudio => void onChange({ systemAudio })} /></HStack>
       <SelectField label="Microphone device" value={settings.microphoneId} options={[{ value: '', label: 'System default microphone' }, ...devices.filter(device => device.deviceId && device.deviceId !== 'default').map((device, index) => ({ value: device.deviceId, label: device.label || `Microphone ${index + 1}` }))]} onChange={microphoneId => void onChange({ microphoneId })} />

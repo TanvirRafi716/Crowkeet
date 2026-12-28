@@ -16,7 +16,7 @@ let application, page, overlay;
 const checks = [], errors = [];
 const check = async (name, task) => { await task(); checks.push(name); console.log(`PASS ${name}`); };
 const launch = async () => {
-  application = await electron.launch({ executablePath: packaged ? path.join(root, 'release', 'win-unpacked', 'Crowkeet AI.exe') : require('electron'), args: packaged ? [] : [root], env, timeout: 30000 });
+  application = await electron.launch({ executablePath: packaged ? path.join(root, 'release', 'win-unpacked', 'Crowkeet.exe') : require('electron'), args: packaged ? [] : [root], env, timeout: 30000 });
   page = await application.firstWindow();
   page.on('pageerror', error => errors.push(error.message));
   await page.waitForSelector('.titlebar');
@@ -102,7 +102,7 @@ const take = async surface => {
     assert.equal(contained.overflow, false); assert.ok(contained.buttons.every(button => button.x >= 0 && button.right <= contained.width && button.bottom <= contained.height));
     await overlay.screenshot({ path: path.join(captures, 'take-ss-overlay-small.png') });
     await overlay.getByRole('button', { name: 'Minimize to floating bar', exact: true }).click();
-    await overlay.getByRole('toolbar', { name: 'Crowkeet AI floating bar', exact: true }).waitFor();
+    await overlay.getByRole('toolbar', { name: 'Crowkeet floating bar', exact: true }).waitFor();
     const fit = await overlay.getByRole('button', { name: 'Take SS', exact: true }).boundingBox();
     assert.ok(fit.x >= 0 && fit.x + fit.width <= 192);
     await overlay.screenshot({ path: path.join(captures, 'take-ss-floating-bar.png') });
@@ -150,6 +150,8 @@ const take = async surface => {
   await check('an ended session remains unchanged while Take SS opens a new screen-question session', async () => {
     const previous = (await state()).sessions[0];
     await page.evaluate(id => window.parakeet.invoke('endSession', { id }), previous.id);
+    await page.getByRole('heading', { name: 'Your sessions' }).waitFor();
+    await page.evaluate(() => window.parakeet.invoke('showOverlay'));
     await take(overlay);
     const result = await state(); assert.equal(result.sessions.length, 2); assert.notEqual(result.activeId, previous.id);
     assert.equal(result.sessions.find(session => session.id === previous.id).messages.length, previous.messages.length);

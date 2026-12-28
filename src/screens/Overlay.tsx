@@ -3,21 +3,20 @@ import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Selector } from '@astryxdesign/core/Selector';
-import { useTheme } from '@astryxdesign/core/theme';
-import { ArrowUpRight, Sparkles, Square, Pause, Play, ShieldCheck, ShieldOff, Settings2, PanelTop } from 'lucide-react';
-import { Action, ANSWER_SOURCES, EmptyPane, KeyForm, TakeScreenshot, TitleBar } from '../components';
+import { ArrowUpRight, Sparkles, Square, Pause, Play, ShieldCheck, ShieldOff, Settings2, PanelTop, GripVertical } from 'lucide-react';
+import { Action, ANSWER_SOURCES, BrandMark, DockContext, EmptyPane, KeyForm, TakeScreenshot, TitleBar } from '../components';
 import { AnswerBody } from './Live';
 import { bridge } from '../bridge';
 import type { Model, Session, Settings, Source, SourceStatus } from '../types';
 
 export function FloatingDock({ notify, connected, answering }: { notify: (text: string) => void; connected: boolean; answering: boolean }) {
-  const { mode } = useTheme();
-  return <HStack role="toolbar" aria-label="Crowkeet AI floating bar" className="app-root floating-dock" hAlign="between" vAlign="center" gap={1}>
+  return <DockContext value={true}><HStack role="toolbar" aria-label="Crowkeet floating bar" className="app-root floating-dock" hAlign="between" vAlign="center" gap={1}>
+    <GripVertical className="dock-grip" aria-hidden="true" />
+    <Action label="Open Crowkeet" icon={<BrandMark />} iconOnly variant="ghost" onClick={() => void bridge.invoke('restoreMain').catch(error => notify(error.message))} />
     <Action label="Open settings" icon={<Settings2 />} iconOnly variant="ghost" onClick={() => void bridge.invoke('restoreMain', { page: 'settings' }).catch(error => notify(error.message))} />
-    <Action label="Open Crowkeet AI" icon={<img src={`./branding/crowkeet-${mode === 'dark' ? 'white' : 'black'}.png`} alt="" aria-hidden="true" draggable={false} className="brand-logo" />} iconOnly variant="ghost" onClick={() => void bridge.invoke('restoreMain').catch(error => notify(error.message))} />
     {connected && <TakeScreenshot notify={notify} disabled={answering} iconOnly />}
     <Action label="Show answers" icon={<PanelTop />} iconOnly variant="ghost" onClick={() => void bridge.invoke('showOverlay').catch(error => notify(error.message))} />
-  </HStack>;
+  </HStack></DockContext>;
 }
 
 export default function Overlay({ session, connected, onConnected, settings, sources, partials, updateSettings, notify }: {

@@ -1,4 +1,4 @@
-# Upload Crowkeet AI to GitHub
+# Upload Crowkeet to GitHub
 
 The delivery ZIP contains the application source and the portable Windows executable. Extract it before using Git.
 
@@ -10,7 +10,7 @@ From the extracted project directory, run:
 git init
 git add .
 git status
-git commit -m "Add Crowkeet AI desktop application"
+git commit -m "Add Crowkeet desktop application"
 git branch -M main
 git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
 git push -u origin main
@@ -26,7 +26,7 @@ The portable EXE is under `release/` inside the delivery ZIP. Upload it as an as
 
 Node.js 22.13 or newer is required:
 
-```powershell....
+```powershell
 npm ci
 npm run build
 npm test

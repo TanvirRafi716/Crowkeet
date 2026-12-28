@@ -15,7 +15,7 @@ let application, page, overlay;
 const checks = [], errors = [];
 const check = async (name, task) => { await task(); checks.push(name); console.log(`PASS ${name}`); };
 const launch = async () => {
-  application = await electron.launch({ executablePath: packaged ? path.join(root, 'release', 'win-unpacked', 'Crowkeet AI.exe') : require('electron'), args: packaged ? [] : [root], env, timeout: 30000 });
+  application = await electron.launch({ executablePath: packaged ? path.join(root, 'release', 'win-unpacked', 'Crowkeet.exe') : require('electron'), args: packaged ? [] : [root], env, timeout: 30000 });
   page = await application.firstWindow(); page.on('pageerror', error => errors.push(error.message)); await page.waitForSelector('.titlebar');
 };
 const state = () => page.evaluate(() => window.parakeet.invoke('bootstrap'));
@@ -29,6 +29,7 @@ const fixtures = async () => {
     globalThis.fetch = async (url, options) => {
       if (!String(url).startsWith('https://fixture.example/')) throw new Error('Unexpected provider test destination.');
       const fixture = globalThis.__providerFixtures;
+      if (String(url) === 'https://fixture.example/openai/v1/models') return Response.json({ data: [{ id: 'org/vision-model' }, { id: 'other-model' }] });
       if (String(url).endsWith('/audio/transcriptions')) {
         fixture.transcriptions++;
         const file = options.body.get('file');
@@ -54,12 +55,38 @@ const fixtures = async () => {
 (async () => {
   await launch(); await fixtures();
   let firstId, secondId;
+  await check('presets fill the provider endpoints, clear unsaved keys and separate speech from answers', async () => {
+    await page.getByRole('button', { name: 'Connect another provider', exact: true }).click();
+    assert.equal(await page.getByRole('combobox', { name: 'Provider preset' }).count(), 1);
+    const key = page.getByRole('textbox', { name: 'Provider API key', exact: true });
+    for (const [name, url, model, speech] of [
+      ['Groq', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile', 'whisper-large-v3-turbo'],
+      ['OpenAI', 'https://api.openai.com/v1', 'gpt-4.1-mini', 'whisper-1'],
+      ['Claude', 'https://api.anthropic.com/v1', 'claude-sonnet-4-6'],
+      ['DeepSeek', 'https://api.deepseek.com', 'deepseek-v4-flash'],
+      ['OpenRouter', 'https://openrouter.ai/api/v1', 'openai/gpt-4.1-mini'],
+    ]) {
+      await key.fill('synthetic-preset-key');
+      await option('Provider preset', name);
+      assert.equal(await key.inputValue(), '');
+      assert.equal(await page.getByRole('textbox', { name: 'Base URL', exact: true }).inputValue(), url);
+      assert.equal(await page.getByRole('textbox', { name: 'Provider model ID', exact: true }).inputValue(), model);
+      const field = page.getByRole('textbox', { name: 'Transcription model ID', exact: true });
+      if (speech) assert.equal(await field.inputValue(), speech);
+      else assert.equal(await field.count(), 0);
+    }
+    await page.getByRole('button', { name: 'Cancel provider edit' }).click();
+  });
   await check('first-run UI saves an encrypted custom provider and selects Whisper without a Gemini key', async () => {
     await page.getByRole('button', { name: 'Connect another provider', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Provider name', exact: true }).fill('Fixture OpenAI');
     await page.getByRole('textbox', { name: 'Base URL', exact: true }).fill('https://fixture.example/openai/v1');
-    await page.getByRole('textbox', { name: 'Provider model ID', exact: true }).fill('org/vision-model');
     await page.getByRole('textbox', { name: 'Provider API key', exact: true }).fill('synthetic-provider-secret-first');
+    await page.getByRole('button', { name: 'Load models', exact: true }).click();
+    await page.getByRole('button', { name: /^Available models/ }).click();
+    await page.getByRole('option', { name: 'org/vision-model', exact: true }).click();
+    assert.equal(await page.getByRole('textbox', { name: 'Provider model ID', exact: true }).inputValue(), 'org/vision-model');
+    assert.equal(await page.getByRole('textbox', { name: 'Provider name', exact: true }).inputValue(), 'fixture.example');
+    await page.getByRole('textbox', { name: 'Provider name', exact: true }).fill('Fixture OpenAI');
     await page.getByLabel('Use this provider for transcription too', { exact: true }).check();
     await page.getByRole('button', { name: 'Save and use provider', exact: true }).click();
     await page.getByRole('heading', { name: 'Prepare your session', exact: true }).waitFor();

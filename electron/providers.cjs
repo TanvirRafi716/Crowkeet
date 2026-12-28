@@ -3,24 +3,54 @@ const { answerSchema } = require('./structured.cjs');
 
 const DEFAULT_URLS = { openai: 'https://api.openai.com/v1', anthropic: 'https://api.anthropic.com/v1', gemini: 'https://generativelanguage.googleapis.com/v1beta' };
 
-function providerConfig(input = {}) {
+function destination(input) {
   if (!Object.hasOwn(DEFAULT_URLS, input.type)) throw new Error('Choose a supported provider format.');
-  if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 100) throw new Error('Enter a provider name of at most 100 characters.');
-  if (typeof input.model !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._/:@+-]{0,179}$/.test(input.model)) throw new Error('Enter a valid model ID from your provider.');
-  if (typeof input.baseUrl !== 'string' || input.baseUrl.length > 2048) throw new Error('Enter a valid provider Base URL.');
+  if (typeof input.baseUrl !== 'string' || !input.baseUrl.trim() || input.baseUrl.length > 2048) throw new Error('Enter a valid provider Base URL.');
   let url;
-  try { url = new URL(input.baseUrl.trim() || DEFAULT_URLS[input.type]); } catch { throw new Error('Enter a complete Base URL, including https://.'); }
+  try { url = new URL(input.baseUrl.trim()); } catch { throw new Error('Enter a complete Base URL, including https://.'); }
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if (url.protocol !== 'https:' && !(local && url.protocol === 'http:') || url.username || url.password || url.search || url.hash) throw new Error('Use HTTPS, or HTTP on localhost. Keep credentials, query parameters and fragments out of the Base URL.');
   url.pathname = url.pathname.replace(/\/(?:chat\/completions|messages)\/?$/, '').replace(/\/+$/, '');
+  return { baseUrl: url.href.replace(/\/$/, ''), local };
+}
+
+const validModel = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._/:@+-]{0,179}$/.test(value);
+
+async function listProviderModels(input = {}, fetcher = fetch) {
+  const { baseUrl, local } = destination(input);
+  const key = typeof input.key === 'string' ? input.key.trim() : '';
+  if ((!key && !(local && input.type === 'openai')) || key.length > 4096 || /\s/.test(key)) throw new Error('Enter a valid API key for this server.');
+  const headers = input.type === 'anthropic' ? { 'x-api-key': key, 'anthropic-version': '2023-06-01' }
+    : input.type === 'gemini' ? { 'x-goog-api-key': key } : key ? { authorization: `Bearer ${key}` } : {};
+  const response = await fetcher(`${baseUrl}/models`, { headers, redirect: 'error', signal: AbortSignal.timeout(15000) })
+    .catch(() => { throw new Error('Could not reach the model list. Check the Base URL or enter the model ID manually.'); });
+  if (!response.ok) throw new Error(`Model list returned HTTP ${response.status}. Check the URL and key or enter the model ID manually.`);
+  const data = await response.json().catch(() => null);
+  const models = input.type === 'gemini' ? data?.models : data?.data;
+  const ids = Array.isArray(models) ? models.map(item => input.type === 'gemini' ? String(item?.name || '').replace(/^models\//, '') : item?.id).filter(validModel) : [];
+  if (!ids.length) throw new Error('No model IDs returned. Enter the model ID manually.');
+  return [...new Set(ids)];
+}
+
+function providerConfig(input = {}) {
+  const { baseUrl, local } = destination(input);
+  if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 100) throw new Error('Enter a provider name of at most 100 characters.');
+  if (!validModel(input.model)) throw new Error('Enter a valid model ID from your provider.');
   const transcriptionModel = typeof input.transcriptionModel === 'string' && input.transcriptionModel.trim() ? input.transcriptionModel.trim() : 'whisper-1';
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._/:@+-]{0,179}$/.test(transcriptionModel)) throw new Error('Enter a valid transcription model ID.');
-  return { name: input.name.trim(), type: input.type, baseUrl: url.href.replace(/\/$/, ''), model: input.model, transcriptionModel, local };
+  return { name: input.name.trim(), type: input.type, baseUrl, model: input.model, transcriptionModel, local };
 }
 
 function openAIRequest(body) {
   const messages = [{ role: 'system', content: body.systemInstruction.parts.map(part => part.text).join('\n\n') }];
-  for (const turn of body.contents) messages.push({ role: turn.role === 'model' ? 'assistant' : 'user', content: turn.parts.map(part => part.inlineData ? { type: 'image_url', image_url: { url: `data:${part.inlineData.mimeType};base64,${part.inlineData.data}` } } : { type: 'text', text: part.text || '' }) });
+  for (const turn of body.contents) {
+    const content = turn.parts.some(part => part.inlineData)
+      ? turn.parts.map(part => part.inlineData
+        ? { type: 'image_url', image_url: { url: `data:${part.inlineData.mimeType};base64,${part.inlineData.data}` } }
+        : { type: 'text', text: part.text || '' })
+      : turn.parts.map(part => part.text || '').join('\n\n');
+    messages.push({ role: turn.role === 'model' ? 'assistant' : 'user', content });
+  }
   return { messages, stream: true, max_tokens: body.generationConfig.maxOutputTokens,
     ...(body.generationConfig.responseMimeType === 'application/json' ? { response_format: { type: 'json_object' } } : {}) };
 }
@@ -88,4 +118,4 @@ async function generateProviderAnswer({ provider, key, body, signal, onText = ()
   }
 }
 
-module.exports = { DEFAULT_URLS, providerConfig, openAIRequest, anthropicRequest, generateProviderAnswer, providerError };
+module.exports = { DEFAULT_URLS, providerConfig, listProviderModels, openAIRequest, anthropicRequest, generateProviderAnswer, providerError };
